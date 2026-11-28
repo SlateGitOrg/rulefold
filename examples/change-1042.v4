@@ -1,0 +1,193 @@
+# rulefold.synth change request 1042 (4 rules added)
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+:MGMT - [0:0]
+:PARTNERS - [0:0]
+:WEB_IN - [0:0]
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -p icmp -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 10.20.0.0/16 -i eth0 -p udp -m udp --dport 53 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -i eth0 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 10.20.0.0/16 -i eth1 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 198.51.100.0/24 -i eth0 -p tcp -m tcp --dport 25 -m conntrack --ctstate NEW -m comment --comment "ticket-9879" -j ACCEPT
+-A INPUT -s 10.20.8.0/24 -i eth1 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m comment --comment "ticket-6124" -j ACCEPT
+-A INPUT -s 10.20.0.0/16 -i eth1 -p udp -m udp --dport 123 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 10.20.8.0/24 -i eth1 -p tcp -m tcp --dport 9100 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 198.51.100.0/24 -i eth0 -p tcp -m tcp --dport 179 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -s 10.20.8.0/24 -i eth1 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -m comment --comment "ticket-4254" -j ACCEPT
+-A INPUT -s 10.20.8.0/24 -i eth1 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -i eth0 -p udp -m udp --dport 111 -m conntrack --ctstate NEW -m comment --comment "ticket-4136" -j REJECT --reject-with icmp-port-unreachable
+-A INPUT -s 10.20.7.0/24 -i eth1 -p udp -m udp --dport 514 -m conntrack --ctstate NEW -m comment --comment "ticket-1622" -j ACCEPT
+-A INPUT -i eth1 -s 10.20.8.0/24 -p udp -m udp --dport 161 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -i eth0 -p tcp -m tcp --dport 23 -m conntrack --ctstate NEW -j DROP
+-A INPUT -s 10.20.7.0/24 -i eth1 -p tcp -m tcp --dport 179 -m conntrack --ctstate NEW -m comment --comment "ticket-8918" -j ACCEPT
+-A INPUT -i eth0 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A FORWARD -p icmp -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.8.0/24 -p tcp -m tcp --dport 3389 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -d 10.20.1.0/24 -p tcp -m multiport --dports 80,443,8080,8443 -j WEB_IN
+-A FORWARD -d 10.20.8.0/24 -j MGMT
+-A FORWARD -s 198.51.100.0/24 -j PARTNERS
+-A FORWARD -s 203.0.113.0/24 -j PARTNERS
+-A FORWARD -d 10.20.5.53/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/25 -d 10.20.5.69/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.115/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -m comment --comment "ticket-8206" -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.53/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.130/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -p tcp -m tcp --dport 445 -m conntrack --ctstate NEW -j DROP
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.176/29 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.111/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -d 10.20.5.21/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.120/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.115/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -m comment --comment "ticket-1515" -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.160/29 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.109/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/25 -d 10.20.5.160/28 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.125/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/25 -d 10.20.5.176/28 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.100/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.149/32 -p tcp -m tcp --sport 1024:65535 --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/26 -d 10.20.5.133/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.128/25 -d 10.20.5.69/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/25 -d 10.20.5.112/28 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -d 10.20.5.37/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.80/28 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.106/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -d 10.20.5.5/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.128/25 -d 10.20.5.112/28 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.140/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.117/32 -p tcp -m tcp --sport 1024:65535 --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.5/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.133/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.139/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -m comment --comment "ticket-7078" -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.96/28 -p tcp -m tcp --dport 25 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.21/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.101/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.64/26 -d 10.20.5.101/32 -p tcp -m tcp --dport 25 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.116/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/25 -d 10.20.5.149/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.128/25 -d 10.20.5.149/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.3.64/26 -d 10.20.1.250/32 -p tcp -m tcp --dport 9090 -m conntrack --ctstate NEW -j DROP
+-A FORWARD -s 10.20.2.0/24 -d 10.20.1.251/32 -p tcp -m tcp --dport 9443 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.3.0/24 -d 10.20.1.250/32 -p tcp -m tcp --dport 9090 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.111/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.113/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 192.0.2.0/24 -d 10.20.0.0/16 -p tcp -m tcp --dport 3389 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.124/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.129/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.103/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.136/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -m comment --comment "ticket-5389" -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.127/32 -p tcp -m tcp --dport 1433 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.121/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.4.128/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -m comment --comment "ticket-1369" -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.10/32 -p udp -m udp --dport 53 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.37/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A FORWARD -s 10.20.2.0/24 -d 10.20.5.69/32 -p tcp -m tcp --dport 3306 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.2.64/26 -d 10.20.5.85/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.11/32 -p udp -m udp --dport 53 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.12/32 -p udp -m udp --dport 53 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.13/32 -p udp -m udp --dport 53 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.25/32 -p tcp -m tcp --dport 25 -m conntrack --ctstate NEW -j ACCEPT
+-A FORWARD -s 10.20.0.0/16 -d 10.20.7.30/32 -p udp -m udp --dport 123 -m conntrack --ctstate NEW -j ACCEPT
+-A MGMT -p tcp -m tcp --dport 3389 -m conntrack --ctstate NEW -j ACCEPT
+-A MGMT -p tcp -m tcp --dport 3389 -m conntrack --ctstate NEW -j DROP
+-A MGMT -s 10.20.8.0/28 -p tcp -m multiport --dports 22,5985,5986 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.7/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.18/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.20/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.5/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.4/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.19/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.8/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.13/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -m comment --comment "ticket-5145" -j ACCEPT
+-A PARTNERS -d 10.20.4.9/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.12/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.13/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.14/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.1/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.6/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.2/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.7/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.15/32 -p tcp -m tcp --dport 5432 -m conntrack --ctstate NEW -j ACCEPT
+-A PARTNERS -d 10.20.4.4/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.29/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.54/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -m comment --comment "ticket-9146" -j ACCEPT
+-A WEB_IN -d 10.20.1.29/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -m comment --comment "ticket-8022" -j ACCEPT
+-A WEB_IN -d 10.20.1.59/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.6/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.57/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.40/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.14/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.60/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.4/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -m comment --comment "ticket-2081" -j ACCEPT
+-A WEB_IN -d 10.20.1.15/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.11/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.30/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.2.0/25 -d 10.20.1.209/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.7/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.6/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -m comment --comment "ticket-3419" -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.8/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.8/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.42/32 -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.40/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.17/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.34/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.38/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.56/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.31/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.55/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A WEB_IN -d 10.20.1.53/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.21/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.10/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.49/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -m comment --comment "ticket-4537" -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.31/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -m comment --comment "ticket-9438" -j ACCEPT
+-A WEB_IN -s 10.20.2.0/24 -d 10.20.1.224/28 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.11/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.60/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.48/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.2.64/26 -d 10.20.1.230/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.2.128/25 -d 10.20.1.209/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.44/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.46/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.51/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.3/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.27/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.35/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.2.0/24 -d 10.20.1.209/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.52/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.19/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.26/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.39/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.20/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.8/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -m comment --comment "ticket-2549" -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.50/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.55/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -m comment --comment "ticket-9010" -j ACCEPT
+-A WEB_IN -d 10.20.1.38/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.41/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.49/32 -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.43/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.58/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.12/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.29/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -m comment --comment "ticket-2850" -j ACCEPT
+-A WEB_IN -d 10.20.1.40/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -m comment --comment "ticket-4509" -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.45/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.1/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.18/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.1/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.26/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.51/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.20/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.26/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.50/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -d 10.20.1.53/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.22/32 -p tcp -m tcp --dport 8080 -m conntrack --ctstate NEW -j REJECT --reject-with tcp-reset
+-A WEB_IN -d 10.20.1.15/32 -p tcp -m tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.10/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -m comment --comment "ticket-5341" -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.33/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.51/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -m comment --comment "ticket-8010" -j ACCEPT
+-A WEB_IN -d 10.20.1.2/32 -p tcp -m tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+-A WEB_IN -s 10.20.0.0/16 -d 10.20.1.35/32 -p tcp -m tcp --dport 8443 -m conntrack --ctstate NEW -j ACCEPT
+COMMIT

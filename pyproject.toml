@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rulefold"
+version = "0.1.0"
+description = "Firewall ruleset analyser: compiles iptables first-match rules into a decision diagram, finds shadowed and redundant rules, and diffs rulesets packet-exactly."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "rulefold contributors" }]
+keywords = ["firewall", "iptables", "decision-diagram", "network-security"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Networking :: Firewalls",
+]
+dependencies = ["typer>=0.12", "rich>=13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6"]
+
+[project.scripts]
+rulefold = "rulefold.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rulefold"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rulefold", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]

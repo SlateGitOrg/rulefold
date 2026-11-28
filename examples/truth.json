@@ -1,0 +1,152 @@
+{
+  "seed": 1042,
+  "rules": 180,
+  "shadowed": [
+    {
+      "line": 37,
+      "by": [
+        34
+      ]
+    },
+    {
+      "line": 62,
+      "by": [
+        58
+      ]
+    },
+    {
+      "line": 66,
+      "by": [
+        42
+      ]
+    },
+    {
+      "line": 84,
+      "by": [
+        55
+      ]
+    },
+    {
+      "line": 85,
+      "by": [
+        35,
+        53
+      ]
+    },
+    {
+      "line": 155,
+      "by": [
+        125,
+        148
+      ]
+    }
+  ],
+  "redundant": [
+    24,
+    39,
+    51,
+    52,
+    61,
+    68,
+    86,
+    147
+  ],
+  "correlated": [
+    [
+      40,
+      49
+    ],
+    [
+      45,
+      47
+    ],
+    [
+      92,
+      75
+    ]
+  ],
+  "generalization": [
+    [
+      29,
+      92
+    ]
+  ],
+  "change_1042": {
+    "regions": [
+      {
+        "name": "rdp",
+        "exposure": true,
+        "chain": "FORWARD",
+        "old": "DROP",
+        "new": "ACCEPT",
+        "proto": [
+          "tcp"
+        ],
+        "dport": [
+          3389
+        ],
+        "src_not": "10.20.0.0/16",
+        "dst": "10.20.8.0/24",
+        "ctstate": [
+          "NEW"
+        ]
+      },
+      {
+        "name": "tighten",
+        "exposure": false,
+        "chain": "FORWARD",
+        "old": "ACCEPT",
+        "new": "DROP",
+        "proto": [
+          "tcp"
+        ],
+        "dport": [
+          9090
+        ],
+        "src": "10.20.3.64/26",
+        "dst": "10.20.1.250/32",
+        "ctstate": [
+          "NEW"
+        ]
+      },
+      {
+        "name": "users-9443",
+        "exposure": false,
+        "chain": "FORWARD",
+        "old": "DROP",
+        "new": "ACCEPT",
+        "proto": [
+          "tcp"
+        ],
+        "dport": [
+          9443
+        ],
+        "src": "10.20.2.0/24",
+        "dst": "10.20.1.251/32",
+        "ctstate": [
+          "NEW"
+        ]
+      },
+      {
+        "name": "snmp",
+        "exposure": false,
+        "chain": "INPUT",
+        "old": "DROP",
+        "new": "ACCEPT",
+        "proto": [
+          "udp"
+        ],
+        "dport": [
+          161
+        ],
+        "src": "10.20.8.0/24",
+        "iface": [
+          "eth1"
+        ],
+        "ctstate": [
+          "NEW"
+        ]
+      }
+    ]
+  }
+}
